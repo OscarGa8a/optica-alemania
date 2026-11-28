@@ -7,9 +7,10 @@ import VideoPlayer from '../ui/VideoPlayer.astro';
 interface Props {
   childVideoUrl?: string | null;
   childPosterUrl?: string | null;
+  childPosterDimensions?: { width: number; height: number } | null;
 }
 
-const { childVideoUrl, childPosterUrl } = Astro.props;
+const { childVideoUrl, childPosterUrl, childPosterDimensions } = Astro.props;
 const { gallery } = siteConfig.procedimientosPage;
 ---
 
@@ -68,6 +69,7 @@ const { gallery } = siteConfig.procedimientosPage;
         const src = (isChild && childVideoUrl) ? childVideoUrl : card.src;
         const poster = (isChild && childPosterUrl) ? childPosterUrl : card.poster;
         const pngFallback = (isChild && childPosterUrl) ? undefined : card.poster;
+        const posterDimensions = (isChild && childPosterUrl) ? childPosterDimensions : undefined;
 
         return (
           <div class="group flex flex-col">
@@ -75,12 +77,14 @@ const { gallery } = siteConfig.procedimientosPage;
               id={card.videoId}
               src={src}
               poster={poster}
+              posterDimensions={posterDimensions}
               pngFallback={pngFallback}
               alt={card.alt}
               label={`${card.title} - ${siteConfig.name}`}
               initialTimestamp={card.initialTimestamp}
               initialProgress={card.initialProgress}
               aspectRatio="aspect-[4/5] sm:aspect-video"
+              fit="auto"
               theme="light"
             />
 

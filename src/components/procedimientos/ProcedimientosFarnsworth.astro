@@ -10,13 +10,15 @@ import VideoPlayer from '../ui/VideoPlayer.astro';
 interface Props {
   videoUrl?: string | null;
   posterUrl?: string | null;
+  posterDimensions?: { width: number; height: number } | null;
 }
 
-const { videoUrl, posterUrl } = Astro.props;
+const { videoUrl, posterUrl, posterDimensions } = Astro.props;
 const { farnsworth } = siteConfig.procedimientosPage;
 const src = videoUrl || farnsworth.video.src;
 const poster = posterUrl || farnsworth.video.poster;
 const pngFallback = posterUrl ? undefined : farnsworth.video.poster;
+const resolvedPosterDimensions = posterUrl ? posterDimensions : undefined;
 
 const whatsappUrl = buildWhatsAppLink(
   farnsworth.whatsappMessage,
@@ -70,10 +72,12 @@ const whatsappUrl = buildWhatsAppLink(
           id={farnsworth.videoId}
           src={src}
           poster={poster}
+          posterDimensions={resolvedPosterDimensions}
           pngFallback={pngFallback}
           alt={farnsworth.video.alt}
           initialTimestamp={farnsworth.video.initialTimestamp}
           initialProgress={farnsworth.video.initialProgress}
+          fit="auto"
           theme="light"
         />
       </div>

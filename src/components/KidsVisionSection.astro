@@ -9,13 +9,15 @@ import VideoPlayer from './ui/VideoPlayer.astro';
 interface Props {
   videoUrl?: string | null;
   posterUrl?: string | null;
+  posterDimensions?: { width: number; height: number } | null;
 }
 
-const { videoUrl, posterUrl } = Astro.props;
+const { videoUrl, posterUrl, posterDimensions } = Astro.props;
 const { kidsVision } = siteConfig;
 const src = videoUrl || kidsVision.videoSrc;
 const poster = posterUrl || kidsVision.image.src;
 const pngFallback = posterUrl ? undefined : kidsVision.image.pngFallback;
+const resolvedPosterDimensions = posterUrl ? posterDimensions : undefined;
 const whatsappKidsUrl = buildWhatsAppLink(
   kidsVision.whatsappMessage,
   siteConfig.contact.whatsappNumber
@@ -81,11 +83,13 @@ const whatsappKidsUrl = buildWhatsAppLink(
           id="kids-vision-video"
           src={src}
           poster={poster}
+          posterDimensions={resolvedPosterDimensions}
           pngFallback={pngFallback}
           alt={kidsVision.image.alt}
           label="Evaluación optométrica infantil en Óptica Alemania Villavicencio"
           initialTimestamp={`0:00 / ${kidsVision.videoDuration}`}
           initialProgress={0}
+          fit="auto"
           theme="light"
         />
 

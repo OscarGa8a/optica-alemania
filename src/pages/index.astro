@@ -48,6 +48,7 @@ const videoFarnsworth = videosInicio.procedimientos.find((v) =>
   <ArrivalSection
     videoUrl={videosInicio.atencion?.url}
     posterUrl={videosInicio.atencion?.portada}
+    posterDimensions={videosInicio.atencion?.portadaDimensiones}
   />
   <ServicesSection />
   <TechSection
@@ -58,6 +59,7 @@ const videoFarnsworth = videosInicio.procedimientos.find((v) =>
   <KidsVisionSection
     videoUrl={videoInfantil?.url}
     posterUrl={videoInfantil?.portada}
+    posterDimensions={videoInfantil?.portadaDimensiones}
   />
   <FramesSection categories={fotosMonturas} />
   <CofremSection />

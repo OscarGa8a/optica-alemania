@@ -5,9 +5,15 @@ import { siteConfig } from '../data/siteConfig';
 import Button from './ui/Button.astro';
 import VideoPlayer from './ui/VideoPlayer.astro';
 
+interface TechVideoProp {
+  url?: string | null;
+  portada?: string | null;
+  portadaDimensiones?: { width: number; height: number } | null;
+}
+
 interface Props {
-  volkVideo?: { url?: string | null; portada?: string | null } | null;
-  farnsworthVideo?: { url?: string | null; portada?: string | null } | null;
+  volkVideo?: TechVideoProp | null;
+  farnsworthVideo?: TechVideoProp | null;
 }
 
 const { volkVideo, farnsworthVideo } = Astro.props;
@@ -18,10 +24,12 @@ const item02 = technologies.find(t => t.id === 'farnsworth-d15') || technologies
 const volkSrc = volkVideo?.url || item01.videoSrc;
 const volkPoster = volkVideo?.portada || item01.image;
 const volkFallback = volkVideo?.portada ? undefined : item01.pngFallback;
+const volkPosterDimensions = volkVideo?.portada ? volkVideo.portadaDimensiones : undefined;
 
 const farnsworthSrc = farnsworthVideo?.url || item02.videoSrc;
 const farnsworthPoster = farnsworthVideo?.portada || item02.image;
 const farnsworthFallback = farnsworthVideo?.portada ? undefined : item02.pngFallback;
+const farnsworthPosterDimensions = farnsworthVideo?.portada ? farnsworthVideo.portadaDimensiones : undefined;
 ---
 
 <section id="tecnologia" class="relative bg-brand-heading text-white py-14 sm:py-16 lg:py-24 scroll-mt-20 overflow-hidden">
@@ -73,12 +81,14 @@ const farnsworthFallback = farnsworthVideo?.portada ? undefined : item02.pngFall
             id={`home-video-${item01.id}`}
             src={volkSrc}
             poster={volkPoster}
+            posterDimensions={volkPosterDimensions}
             pngFallback={volkFallback}
             alt={item01.alt}
             label={`Demostración en video de ${item01.titlePart1} ${item01.titlePart2}`}
             initialTimestamp={`0:00 / ${item01.duration}`}
             initialProgress={0}
             aspectRatio="aspect-[4/5] sm:aspect-[16/10]"
+            fit="auto"
             theme="dark"
           />
         </div>
@@ -152,12 +162,14 @@ const farnsworthFallback = farnsworthVideo?.portada ? undefined : item02.pngFall
             id={`home-video-${item02.id}`}
             src={farnsworthSrc}
             poster={farnsworthPoster}
+            posterDimensions={farnsworthPosterDimensions}
             pngFallback={farnsworthFallback}
             alt={item02.alt}
             label={`Demostración en video de ${item02.titlePart1} ${item02.titlePart2}`}
             initialTimestamp={`0:00 / ${item02.duration}`}
             initialProgress={0}
             aspectRatio="aspect-[4/5] sm:aspect-[16/10]"
+            fit="auto"
             theme="dark"
           />
         </div>

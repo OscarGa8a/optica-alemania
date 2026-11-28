@@ -10,13 +10,15 @@ import VideoPlayer from '../ui/VideoPlayer.astro';
 interface Props {
   videoUrl?: string | null;
   posterUrl?: string | null;
+  posterDimensions?: { width: number; height: number } | null;
 }
 
-const { videoUrl, posterUrl } = Astro.props;
+const { videoUrl, posterUrl, posterDimensions } = Astro.props;
 const { volk } = siteConfig.procedimientosPage;
 const src = videoUrl || volk.video.src;
 const poster = posterUrl || volk.video.poster;
 const pngFallback = posterUrl ? undefined : volk.video.poster;
+const resolvedPosterDimensions = posterUrl ? posterDimensions : undefined;
 
 const whatsappUrl = buildWhatsAppLink(
   volk.whatsappMessage,
@@ -71,10 +73,12 @@ const whatsappUrl = buildWhatsAppLink(
           id={volk.videoId}
           src={src}
           poster={poster}
+          posterDimensions={resolvedPosterDimensions}
           pngFallback={pngFallback}
           alt={volk.video.alt}
           initialTimestamp={volk.video.initialTimestamp}
           initialProgress={volk.video.initialProgress}
+          fit="auto"
           theme="light"
         />
       </div>
