@@ -30,14 +30,17 @@ const videoInfantil = videos.find((v) => /infan/i.test(v.titulo)) ?? videos[0];
     <ProcedimientosVolk
       videoUrl={videoVolk?.url}
       posterUrl={videoVolk?.portada}
+      posterDimensions={videoVolk?.portadaDimensiones}
     />
     <ProcedimientosFarnsworth
       videoUrl={videoFarnsworth?.url}
       posterUrl={videoFarnsworth?.portada}
+      posterDimensions={videoFarnsworth?.portadaDimensiones}
     />
     <ProcedimientosGallery
       childVideoUrl={videoInfantil?.url}
       childPosterUrl={videoInfantil?.portada}
+      childPosterDimensions={videoInfantil?.portadaDimensiones}
     />
     <ProcedimientosCta />
   </main>

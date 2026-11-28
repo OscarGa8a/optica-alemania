@@ -7,6 +7,7 @@ interface Props {
   id: string;
   src?: string;
   poster: string;
+  posterDimensions?: { width: number; height: number } | null;
   pngFallback?: string;
   alt: string;
   label?: string;
@@ -14,7 +15,7 @@ interface Props {
   initialProgress?: number;
   class?: string;
   aspectRatio?: string;
-  fit?: 'contain' | 'cover';
+  fit?: 'auto' | 'contain' | 'cover';
   showCenterPlay?: boolean;
   theme?: 'dark' | 'light';
 }
@@ -23,6 +24,7 @@ const {
   id,
   src,
   poster,
+  posterDimensions,
   pngFallback,
   alt,
   label = 'Video demostrativo en Óptica Alemania Villavicencio',
@@ -35,6 +37,18 @@ const {
   theme = 'light',
 } = Astro.props;
 
+const hasPosterDimensions = Boolean(
+  posterDimensions && posterDimensions.width > 0 && posterDimensions.height > 0
+);
+const initialResolvedFit: 'contain' | 'cover' =
+  fit === 'cover' ||
+  (fit === 'auto' &&
+    hasPosterDimensions &&
+    posterDimensions!.width > posterDimensions!.height)
+    ? 'cover'
+    : 'contain';
+const shouldRenderBackdrop = fit === 'contain' || fit === 'auto';
+
 const themeClasses: Record<'dark' | 'light', string> = {
   dark: 'border-2 border-white/95 shadow-2xl shadow-black/50',
   light: 'border-2 border-brand-heading/15 shadow-2xl shadow-slate-900/10',
@@ -43,6 +57,7 @@ const themeClasses: Record<'dark' | 'light', string> = {
 
 <div
   data-video-player-container={id}
+  data-video-fit={fit}
   class:list={[
     'relative rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-950 group',
     themeClasses[theme] ?? themeClasses.light,
@@ -50,14 +65,27 @@ const themeClasses: Record<'dark' | 'light', string> = {
     className,
   ]}
 >
-  <!-- Ambient blurred poster backdrop for aspect-ratio resilience (vertical or non-standard videos) -->
-  {fit === 'contain' && (
-    <div
-      class="absolute inset-0 bg-cover bg-center blur-2xl opacity-40 scale-110 pointer-events-none select-none z-0"
-      style={`background-image: url('${pngFallback || poster}');`}
-      aria-hidden="true"
-    />
-    <div class="absolute inset-0 bg-slate-950/40 pointer-events-none z-0" aria-hidden="true" />
+  <!-- Ambient blurred poster backdrop for aspect-ratio resilience (vertical or square videos) -->
+  {shouldRenderBackdrop && (
+    <>
+      <div
+        data-video-backdrop
+        class:list={[
+          'absolute inset-0 bg-cover bg-center blur-2xl opacity-40 scale-110 pointer-events-none select-none z-0',
+          initialResolvedFit === 'cover' && 'hidden',
+        ]}
+        style={`background-image: url('${pngFallback || poster}');`}
+        aria-hidden="true"
+      />
+      <div
+        data-video-backdrop
+        class:list={[
+          'absolute inset-0 bg-slate-950/40 pointer-events-none z-0',
+          initialResolvedFit === 'cover' && 'hidden',
+        ]}
+        aria-hidden="true"
+      />
+    </>
   )}
 
   <!-- Video element with poster and picture fallback -->
@@ -66,7 +94,7 @@ const themeClasses: Record<'dark' | 'light', string> = {
     src={src}
     class:list={[
       'relative w-full h-full cursor-pointer z-10',
-      fit === 'contain' ? 'object-contain' : 'object-cover',
+      initialResolvedFit === 'contain' ? 'object-contain' : 'object-cover',
     ]}
     poster={poster}
     muted
@@ -87,7 +115,7 @@ const themeClasses: Record<'dark' | 'light', string> = {
         decoding="async"
         class:list={[
           'w-full h-full',
-          fit === 'contain' ? 'object-contain' : 'object-cover',
+          initialResolvedFit === 'contain' ? 'object-contain' : 'object-cover',
         ]}
       />
     </picture>
@@ -214,8 +242,52 @@ const themeClasses: Record<'dark' | 'light', string> = {
       const progressBar = document.getElementById(`${id}-progress-bar`);
       const fullscreenToggle = document.getElementById(`${id}-fullscreen-toggle`);
       const centerPlay = document.getElementById(`${id}-center-play`);
+      const fallbackImg = video.querySelector('img');
+      const backdrops = container.querySelectorAll<HTMLElement>('[data-video-backdrop]');
+      const isAutoFit = container.dataset.videoFit === 'auto';
 
       let userManuallyPaused = false;
+
+      function applyAutoFit(width: number, height: number) {
+        if (!isAutoFit || width <= 0 || height <= 0) return;
+        const isLandscape = width > height;
+        const nextClass = isLandscape ? 'object-cover' : 'object-contain';
+        const prevClass = isLandscape ? 'object-contain' : 'object-cover';
+
+        video.classList.remove(prevClass);
+        video.classList.add(nextClass);
+
+        if (fallbackImg) {
+          fallbackImg.classList.remove(prevClass);
+          fallbackImg.classList.add(nextClass);
+        }
+
+        backdrops.forEach((backdrop) => {
+          backdrop.classList.toggle('hidden', isLandscape);
+        });
+      }
+
+      if (isAutoFit) {
+        if (video.readyState >= 1 && video.videoWidth > 0 && video.videoHeight > 0) {
+          applyAutoFit(video.videoWidth, video.videoHeight);
+        } else {
+          const posterSrc = video.getAttribute('poster');
+          if (posterSrc) {
+            const posterProbe = new Image();
+            posterProbe.decoding = 'async';
+            const applyPosterFit = () => {
+              if (video.videoWidth === 0 && posterProbe.naturalWidth > 0 && posterProbe.naturalHeight > 0) {
+                applyAutoFit(posterProbe.naturalWidth, posterProbe.naturalHeight);
+              }
+            };
+            posterProbe.addEventListener('load', applyPosterFit, { once: true });
+            posterProbe.src = posterSrc;
+            if (posterProbe.complete) {
+              applyPosterFit();
+            }
+          }
+        }
+      }
 
       function updatePlayState(isPlaying: boolean) {
         if (centerPlay) {
@@ -313,6 +385,9 @@ const themeClasses: Record<'dark' | 'light', string> = {
       });
 
       video.addEventListener('loadedmetadata', () => {
+        if (video.videoWidth > 0 && video.videoHeight > 0) {
+          applyAutoFit(video.videoWidth, video.videoHeight);
+        }
         if (video.duration && timestamp) {
           timestamp.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
         }

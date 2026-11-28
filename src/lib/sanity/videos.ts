@@ -1,10 +1,16 @@
 import { sanityClient } from "sanity:client";
 
+export interface VideoDimensions {
+  width: number;
+  height: number;
+}
+
 export interface VideoCMS {
   _id: string;
   titulo: string;
   url: string | null;
   portada: string | null;
+  portadaDimensiones?: VideoDimensions | null;
 }
 
 // Videos de la página Inicio
@@ -19,21 +25,24 @@ export async function obtenerVideosInicio() {
         _id,
         titulo,
         "url": archivo.asset->url,
-        "portada": portada.asset->url
+        "portada": portada.asset->url,
+        "portadaDimensiones": portada.asset->metadata.dimensions { width, height }
       },
 
       "comoLlegar": videoComoLlegarReferencia->{
         _id,
         titulo,
         "url": archivo.asset->url,
-        "portada": portada.asset->url
+        "portada": portada.asset->url,
+        "portadaDimensiones": portada.asset->metadata.dimensions { width, height }
       },
 
       "procedimientos": videosProcedimientos[]->{
         _id,
         titulo,
         "url": archivo.asset->url,
-        "portada": portada.asset->url
+        "portada": portada.asset->url,
+        "portadaDimensiones": portada.asset->metadata.dimensions { width, height }
       }
     }
   `);
@@ -58,7 +67,8 @@ export async function obtenerVideosProcedimientos() {
         _id,
         titulo,
         "url": archivo.asset->url,
-        "portada": portada.asset->url
+        "portada": portada.asset->url,
+        "portadaDimensiones": portada.asset->metadata.dimensions { width, height }
       }
     }
   `);
@@ -78,7 +88,8 @@ export async function obtenerVideoContacto() {
         _id,
         titulo,
         "url": archivo.asset->url,
-        "portada": portada.asset->url
+        "portada": portada.asset->url,
+        "portadaDimensiones": portada.asset->metadata.dimensions { width, height }
       }
     }
   `);

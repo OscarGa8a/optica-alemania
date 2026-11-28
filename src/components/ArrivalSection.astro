@@ -9,9 +9,10 @@ import VideoPlayer from './ui/VideoPlayer.astro';
 interface Props {
   videoUrl?: string | null;
   posterUrl?: string | null;
+  posterDimensions?: { width: number; height: number } | null;
 }
 
-const { videoUrl, posterUrl } = Astro.props;
+const { videoUrl, posterUrl, posterDimensions } = Astro.props;
 const { arrival, contact } = siteConfig;
 
 const whatsappUrl = buildWhatsAppLink(
@@ -22,6 +23,7 @@ const whatsappUrl = buildWhatsAppLink(
 const videoSrc = videoUrl || arrival.video.videoSrc;
 const videoPoster = posterUrl || arrival.video.poster;
 const videoPngFallback = posterUrl ? undefined : arrival.video.pngFallback;
+const resolvedPosterDimensions = posterUrl ? posterDimensions : undefined;
 ---
 
 <section
@@ -96,13 +98,14 @@ const videoPngFallback = posterUrl ? undefined : arrival.video.pngFallback;
             id="home-arrival-video"
             src={videoSrc}
             poster={videoPoster}
+            posterDimensions={resolvedPosterDimensions}
             pngFallback={videoPngFallback}
             alt={arrival.video.label}
             label={arrival.video.label}
             initialTimestamp={`0:00 / ${arrival.video.duration}`}
             initialProgress={0}
             aspectRatio="aspect-[16/10]"
-            fit="contain"
+            fit="auto"
             theme="dark"
           />
         </div>
